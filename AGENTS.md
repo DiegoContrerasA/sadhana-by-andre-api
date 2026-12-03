@@ -27,6 +27,14 @@ A route handler can return a web `Response`, a `ReadableStream` or an async gene
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
-In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
+In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by default), `src/app.module.ts` is the root module that imports the others, and `AppController` and `AppService` are samples. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm run test:run`, `npm run test:e2e`; `npm test` is watch mode).
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
+
+## Quality tooling
+
+The same flow as the web repo: Biome formats and lints (`biome.json`: double quotes, no semicolons, organized imports), husky runs `.husky/pre-commit` (lint-staged with Biome on staged files, `npm run typecheck`, `npm run test:run`, `npm run test:e2e`) and `.husky/commit-msg` (commitlint, `commitlint.config.mjs`). Never skip the hooks with `--no-verify`.
+
+Biome's `style/useImportType` is off on purpose: Nest resolves constructor injection from decorator metadata, so an injected class must be imported as a value. `import type { SomeService }` compiles but breaks dependency injection at runtime.
+
+Commit messages follow `<type>(<optional-scope>): <subject>`: types `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `perf`, `build`, `ci`, `revert`; kebab-case scope; lower-case subject with no final period; header up to 72 characters. Commits carry no `Co-Authored-By` or agent attribution lines.
